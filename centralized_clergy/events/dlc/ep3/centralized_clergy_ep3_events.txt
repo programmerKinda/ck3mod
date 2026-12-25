@@ -1,0 +1,30 @@
+﻿namespace = ep3_laamps
+
+ep3_laamps.0103 = {
+	id_override_priority = 100
+	type = character_event
+	hidden = yes
+
+	trigger = {
+		has_ep3_dlc_trigger = yes
+		is_landed = yes
+	}
+
+	immediate = {
+		if = {
+			limit = {
+				faith = { has_doctrine = doctrine_clergy_centralized }
+			}
+			change_government = ecclesiastical_government
+		}
+		else_if = {
+			limit = {
+				religion = religion:christianity_religion
+			}
+			change_government = faith.faith_theocratic_goverment_type
+		}
+		else = {
+			change_government = theocracy_government
+		}
+	}
+}

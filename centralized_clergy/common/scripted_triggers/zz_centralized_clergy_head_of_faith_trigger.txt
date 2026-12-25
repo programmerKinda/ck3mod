@@ -1,0 +1,22 @@
+﻿theocratic_lay_clergy_trigger = {
+	OR = {
+		NOT = {
+			rite = { rite_has_doctrine = doctrine_theocracy_lay_clergy }
+		}
+		AND = {
+			rite = { rite_has_doctrine = doctrine_theocracy_lay_clergy }
+			OR = {
+				exists = clerical_elector_title
+				primary_title ?= { has_clerical_region = yes }
+				AND = {
+					is_landed = no
+					is_clergy = yes
+				}
+			}
+		}
+		AND = {
+			faith = { has_doctrine = doctrine_clergy_centralized }
+			faith.religious_head ?= this
+		}
+	}
+}

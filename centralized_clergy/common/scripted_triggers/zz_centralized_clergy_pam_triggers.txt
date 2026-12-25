@@ -1,0 +1,10 @@
+pam_cathedral_project_requirements_trigger = {
+	has_pam_dlc_trigger = yes
+	is_landless_adventurer = no
+	is_landless_merchant = no
+	highest_held_title_tier >= tier_duchy
+	OR = {
+		has_spiritual_fulfillment_type = christian_fulfillment
+		faith = { has_doctrine = doctrine_clergy_centralized }
+	}
+}

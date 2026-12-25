@@ -1,0 +1,141 @@
+﻿pam_strip_personal_landed_titles_effect = {
+			if = {
+				limit = {
+					any_held_title = {
+						tier >= tier_county
+						trigger_if = {
+							limit = {
+								scope:reason != flag:character_converted
+							}
+							has_clerical_region = no
+							pam_title_is_clerical_elector_trigger = no
+						}
+					}
+				}
+				create_title_and_vassal_change = {
+					type = revoked
+					save_scope_as = pam_strip_land_change
+					add_claim_on_loss = no
+				}
+				if = {
+					limit = { exists = scope:old_rite }
+					scope:old_rite = { save_scope_as = pam_strip_see_rite }
+				}
+				else_if = {
+					limit = { exists = scope:county.rite }
+					scope:county.rite = { save_scope_as = pam_strip_see_rite }
+				}
+				if = {
+					limit = {
+						scope:reason ?= flag:character_converted
+						exists = scope:pam_strip_see_rite
+					}
+					if = {
+						limit = {
+							exists = primary_heir
+							primary_heir = {
+								rite ?= scope:pam_strip_see_rite
+								OR = {
+									is_ruler = no
+									government_has_flag = government_is_theocracy
+								}
+							}
+						}
+						primary_heir ?= { save_scope_as = heir }
+					}
+					else_if = {
+						limit = {
+							exists = player_heir
+							player_heir = {
+								rite ?= scope:pam_strip_see_rite
+								OR = {
+									is_ruler = no
+									government_has_flag = government_is_theocracy
+								}
+							}
+						}
+						player_heir ?= { save_scope_as = heir }
+					}
+					else = {
+						create_character = {
+							template = monk_character_template
+							employer = root
+							save_scope_as = heir
+						}
+					}
+				}
+				else = {
+					if = {
+						limit = { liege != this }
+						liege ?= { save_scope_as = heir }
+					}
+					else_if = {
+						limit = { exists = primary_heir }
+						primary_heir ?= { save_scope_as = heir }
+					}
+					else_if = {
+						limit = { exists = player_heir }
+						player_heir ?= { save_scope_as = heir }
+					}
+					else = {
+						create_character = {
+							template = monk_character_template
+							employer = root
+							save_scope_as = heir
+						}
+					}
+				}
+				if = {
+					limit = {
+						scope:reason ?= flag:character_converted
+						exists = scope:pam_strip_see_rite
+					}
+					scope:heir = {
+						set_character_rite = scope:pam_strip_see_rite
+					}
+				}
+				every_held_title = {
+					limit = {
+						tier >= tier_county
+						trigger_if = {
+							limit = {
+								scope:reason != flag:character_converted
+							}
+							has_clerical_region = no
+							pam_title_is_clerical_elector_trigger = no
+						}
+					}
+					change_title_holder_include_vassals = {
+						holder = scope:heir
+						change = scope:pam_strip_land_change
+					}
+				}
+				resolve_title_and_vassal_change = scope:pam_strip_land_change
+				if = {
+					limit = {
+						scope:reason = flag:character_converted
+						exists = scope:pam_strip_see_rite
+					}
+					scope:heir = {
+						if = {
+							limit = {
+								OR = {
+									faith = { has_doctrine = doctrine_clergy_centralized }
+									religion = religion:christianity_religion
+								}
+							}
+							change_government = ecclesiastical_government
+						}
+						else = {
+							change_government = theocracy_government
+						}
+						rite = { force_refresh_head_of_rite = yes }
+						if = {
+							limit = { should_use_theocratic_elective_succession_law_trigger = yes }
+							add_realm_law_skip_effects = theocratic_elective_succession_law
+						}
+					}
+				}
+			}
+		
+}

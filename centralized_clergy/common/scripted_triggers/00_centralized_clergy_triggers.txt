@@ -1,0 +1,7 @@
+﻿can_hold_ecumenical_council_trigger = {
+	OR = {
+		religion = religion:christianity_religion
+		faith = { has_doctrine = doctrine_clergy_centralized }
+	}
+}
+

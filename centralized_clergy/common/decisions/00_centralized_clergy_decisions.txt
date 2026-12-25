@@ -1,0 +1,130 @@
+﻿centralize_clergy_decision = {
+	picture = {
+		reference = "gfx/interface/illustrations/decisions/decision_major_religion.dds"
+	}
+
+	desc = centralize_clergy_decision_desc
+	selection_tooltip = centralize_clergy_decision_tooltip
+
+	is_shown = {
+		is_ruler = yes
+		OR = {
+			government_has_flag = government_is_theocracy
+			government_has_flag = government_is_feudal
+			government_has_flag = government_is_clan
+			government_has_flag = government_is_japan_feudal
+			government_has_flag = government_is_mandala
+		}
+		NOT = { government_has_flag = government_is_ecclesiastical }
+		faith = { has_doctrine = doctrine_clergy_centralized }
+	}
+
+	is_valid_showing_failures_only = {
+		custom_description = {
+			text = centralized_clergy_requires_malleable_invaders
+			culture = { has_cultural_tradition = tradition_malleable_invaders }
+		}
+		custom_description = {
+			text = centralized_clergy_requires_prophet
+			has_perk = prophet_perk
+		}
+	}
+
+	effect = {
+		change_government = ecclesiastical_government
+	}
+
+	ai_check_interval = 12
+	ai_will_do = { base = 0 }
+}
+
+decentralize_clergy_decision = {
+	picture = {
+		reference = "gfx/interface/illustrations/decisions/decision_major_religion.dds"
+	}
+
+	desc = decentralize_clergy_decision_desc
+	selection_tooltip = decentralize_clergy_decision_tooltip
+
+	is_shown = {
+		is_ruler = yes
+		government_has_flag = government_is_ecclesiastical
+		faith = { has_doctrine = doctrine_clergy_decentralized }
+	}
+
+	is_valid = { always = yes }
+
+	effect = {
+		change_government = theocracy_government
+	}
+
+	ai_check_interval = 12
+	ai_will_do = { base = 0 }
+}
+
+centralized_clergy_create_own_region_decision = {
+	picture = {
+		reference = "gfx/interface/illustrations/decisions/decision_major_religion.dds"
+	}
+
+	desc = centralized_clergy_create_own_region_decision_desc
+	selection_tooltip = centralized_clergy_create_own_region_decision_tooltip
+
+	is_shown = {
+		is_ruler = yes
+		faith = { has_doctrine = doctrine_clergy_centralized }
+	}
+
+	is_valid = {
+		custom_description = {
+			text = centralized_clergy_create_own_region_requires_head_of_faith
+			faith.religious_head ?= this
+		}
+		custom_description = {
+			text = centralized_clergy_create_own_region_requires_church_government
+			government_has_flag = government_is_ecclesiastical
+		}
+		custom_description = {
+			text = centralized_clergy_create_own_region_requires_de_jure_duchy
+			capital_county = { exists = duchy }
+		}
+		custom_description = {
+			text = centralized_clergy_create_own_region_requires_no_same_faith_region
+			capital_county.duchy = {
+				NOT = {
+					any_de_jure_county = {
+						exists = clerical_region_title
+						clerical_region_title.holder.faith ?= root.faith
+					}
+				}
+			}
+		}
+		custom_description = {
+			text = centralized_clergy_create_own_region_requires_eligible_anchor
+			capital_county = {
+				faith = root.faith
+				exists = holder
+				OR = {
+					holder = root
+					holder = {
+						any_liege_or_above = { this = root }
+					}
+				}
+			}
+		}
+		trigger_if = {
+			limit = { exists = capital_county.clerical_region_title }
+			custom_description = {
+				text = centralized_clergy_create_own_region_requires_controlled_region
+				split_clerical_region_size > 0
+			}
+		}
+	}
+
+	effect = {
+		centralized_clergy_create_own_region_effect = yes
+	}
+
+	ai_check_interval = 12
+	ai_will_do = { base = 0 }
+}

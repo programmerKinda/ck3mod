@@ -1,0 +1,4 @@
+﻿doctrine_clergy_centralization = {
+	category = clergy
+	divergence = sequence
+}

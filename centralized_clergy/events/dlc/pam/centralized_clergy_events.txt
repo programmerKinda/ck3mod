@@ -1,0 +1,221 @@
+﻿namespace = pam_decision_events
+
+pam_decision_events.0009 = {
+	id_override_priority = 100
+	type = character_event
+	title = pam_decision_events.0009.t
+	desc = pam_decision_events.0009.desc
+	window = big_event_window
+	theme = realm
+	override_background = { reference = temple }
+	left_portrait = {
+		character = root
+		animation = preaching
+	}
+
+	center_portrait = {
+		character = scope:witness
+		animation = prayer_standing
+		camera = camera_event_right_crowner_crowning
+	}
+	right_portrait = {
+		character = scope:witness_1
+		animation = prayer
+		camera = camera_event_very_right_looking_center_fov40
+	}
+
+	immediate = {
+		play_music_cue = "mx_cue_epic_sacral_moment"
+		cp:councillor_court_chaplain = {
+			save_scope_as = witness
+		}
+		if = {
+			limit = {
+				NOT = { exists = scope:witness }
+			}
+			random_courtier = {
+				limit = {
+					rite = root.rite
+					is_adult = yes
+				}
+				save_scope_as = witness
+			}
+		}
+
+		random_vassal = {
+			limit = {
+				rite = root.rite
+				this != scope:witness
+				is_adult = yes
+			}
+			save_scope_as = witness_1
+		}
+		if = {
+			limit = {
+				NOT = { exists = scope:witness_1 }
+			}
+			random_courtier = {
+				limit = {
+					rite = root.rite
+					this != scope:witness
+					is_adult = yes
+				}
+				save_scope_as = witness_1
+			}
+		}
+		if = {
+			limit = {
+				faith = { has_doctrine = doctrine_clergy_centralized }
+			}
+			change_government = ecclesiastical_government
+		}
+		else = {
+			change_government = theocracy_government
+		}
+		hidden_effect = {
+			every_liege_or_above = {
+				limit = {
+					NOT = { top_liege = this }
+				}
+				send_interface_message = {
+					type = event_stewardship_neutral_with_text
+					title = pam_decision_events.0009.liege_msg_title
+					desc = pam_decision_events.0009.liege_msg_desc
+					right_icon = root
+				}
+			}
+		}
+		if = {
+			limit = {
+				capital_province = {
+					NOT = { has_holding_type = church_holding }
+				}
+			}
+			ordered_sub_realm_barony = {
+				limit = {
+					county = {
+						faith = root.faith
+						holder = root
+					}
+				}
+				order_by = {
+					value = county.prosperity_level
+					if = {
+						limit = {
+							title_province = {
+								OR = {
+									has_holding_type = church_holding
+									has_holding = no
+								}
+							}
+						}
+						add = 50
+					}
+					if = {
+						limit = {
+							county = root.capital_county
+						}
+						add = 100
+					}
+					if = {
+						limit = {
+							is_holy_site_of = root.faith
+						}
+						add = 200
+					}
+				}
+				save_scope_as = new_capital
+			}
+		}
+	}
+
+	option = {
+		name = pam_decision_events.0009.a
+		trigger = {
+			exists = scope:new_capital
+		}
+		change_spiritual_fulfillment = massive_spiritual_fulfillment_value
+		scope:new_capital = {
+			if = {
+				limit = {
+					title_province = {
+						has_holding = no
+					}
+				}
+				title_province = {
+					set_holding_type = church_holding
+					remove_preserved_wilderness_effect = yes
+				}
+			}
+			custom_tooltip = {
+				text = church_holding_as_new_capital
+				set_capital_barony = yes
+				root = { set_realm_capital = prev.county }
+			}
+		}
+		ai_will_select = {
+			value = 100
+		}
+	}
+
+	option = {
+		name = pam_decision_events.0009.b
+		change_spiritual_fulfillment = major_spiritual_fulfillment_value
+		ai_will_select = {
+			value = 0
+		}
+	}
+}
+
+pam_decision_events.0010 = {
+	id_override_priority = 100
+	type = letter_event
+	opening = pam_decision_events.0010.opening
+	desc = pam_decision_events.0010.desc
+	sender = scope:theocratic_ruler
+
+	option = {
+		name = pam_decision_events.0010.a
+		trigger = { government_type = scope:old_government }
+		if = {
+			limit = {
+				faith = { has_doctrine = doctrine_clergy_centralized }
+			}
+			change_government = ecclesiastical_government
+		}
+		else = {
+			change_government = theocracy_government
+		}
+		ai_will_select = {
+			value = 100
+			if = {
+				limit = {
+					faith != scope:theocratic_ruler.faith
+				}
+				multiply = 0
+			}
+		}
+	}
+	option = {
+		name = pam_decision_events.0010.b
+		scope:theocratic_ruler = {
+			add_opinion = {
+				modifier = rejected_becoming_theocracy_opinion
+				target = root
+				years = 10
+			}
+		}
+		ai_will_select = {
+			value = 0
+			if = {
+				limit = {
+					OR = {
+						faith != scope:theocratic_ruler.faith
+						rite != scope:theocratic_ruler.rite
+					}
+				}
+				add = 50
+			}
+		}
+	}
+}

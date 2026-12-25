@@ -1,0 +1,40 @@
+﻿doctrine_clergy_decentralized = {
+	doctrine_group_type = doctrine_clergy_centralization
+	index = 0
+	divergence = 0
+
+	icon = "doctrine_theocracy_lay_clergy"
+
+	piety_cost = {
+		value = faith_doctrine_cost_low
+		if = {
+			limit = { rite_has_doctrine = doctrine_clergy_decentralized }
+			multiply = faith_unchanged_doctrine_cost_mult
+		}
+	}
+}
+
+doctrine_clergy_centralized = {
+	doctrine_group_type = doctrine_clergy_centralization
+	index = 1
+	divergence = 20
+
+	icon = "doctrine_theocracy_temporal"
+
+	piety_cost = {
+		value = faith_doctrine_cost_mid
+		if = {
+			limit = { rite_has_doctrine = doctrine_clergy_centralized }
+			multiply = faith_unchanged_doctrine_cost_mult
+		}
+		else_if = {
+			limit = { rite_has_doctrine = doctrine_clergy_decentralized }
+			multiply = faith_changed_doctrine_cost_mult_two_step
+		}
+	}
+
+	parameters = {
+		centralized_clergy
+		has_clerical_regions
+	}
+}
