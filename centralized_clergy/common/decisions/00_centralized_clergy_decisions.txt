@@ -1,4 +1,4 @@
-﻿centralize_clergy_decision = {
+centralize_clergy_decision = {
 	picture = {
 		reference = "gfx/interface/illustrations/decisions/decision_major_religion.dds"
 	}
@@ -89,17 +89,6 @@ centralized_clergy_create_own_region_decision = {
 			capital_county = { exists = duchy }
 		}
 		custom_description = {
-			text = centralized_clergy_create_own_region_requires_no_same_faith_region
-			capital_county.duchy = {
-				NOT = {
-					any_de_jure_county = {
-						exists = clerical_region_title
-						clerical_region_title.holder.faith ?= root.faith
-					}
-				}
-			}
-		}
-		custom_description = {
 			text = centralized_clergy_create_own_region_requires_eligible_anchor
 			capital_county = {
 				faith = root.faith
@@ -113,7 +102,7 @@ centralized_clergy_create_own_region_decision = {
 			}
 		}
 		trigger_if = {
-			limit = { exists = capital_county.clerical_region_title }
+			limit = { exists = capital_county.duchy.title_capital_county.clerical_region_title }
 			custom_description = {
 				text = centralized_clergy_create_own_region_requires_controlled_region
 				split_clerical_region_size > 0

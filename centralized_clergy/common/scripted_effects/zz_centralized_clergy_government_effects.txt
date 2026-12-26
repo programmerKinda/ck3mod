@@ -1,4 +1,4 @@
-﻿pam_align_theocracy_with_faith_government_effect = {
+pam_align_theocracy_with_faith_government_effect = {
 	if = {
 		limit = {
 			government_has_flag = government_is_theocracy
@@ -17,22 +17,31 @@
 
 centralized_clergy_create_own_region_effect = {
 	save_scope_as = centralized_clergy_region_founder
+	capital_county = {
+		save_scope_as = centralized_clergy_original_capital
+	}
+	clear_saved_scope = new_title
+	clear_saved_scope = change
+	clear_saved_scope = centralized_clergy_primary_region
+	capital_county.duchy.title_capital_county = {
+		save_scope_as = centralized_clergy_region_anchor_county
+	}
 	if = {
-		limit = { exists = capital_county.clerical_region_title }
-		capital_county.clerical_region_title = {
+		limit = { exists = scope:centralized_clergy_region_anchor_county.clerical_region_title }
+		scope:centralized_clergy_region_anchor_county.clerical_region_title = {
 			save_scope_as = source_clerical_region
 		}
 		if = {
 			limit = {
 				scope:source_clerical_region = {
-					title_preferred_capital_county = scope:centralized_clergy_region_founder.capital_county
+					title_preferred_capital_county = scope:centralized_clergy_region_anchor_county
 				}
 			}
 			if = {
 				limit = {
 					scope:source_clerical_region = {
 						any_county_in_clerical_region = {
-							this != scope:centralized_clergy_region_founder.capital_county
+							this != scope:centralized_clergy_region_anchor_county
 						}
 					}
 				}
@@ -40,14 +49,14 @@ centralized_clergy_create_own_region_effect = {
 					limit = {
 						scope:source_clerical_region = {
 							any_county_in_clerical_region = {
-								NOT = { duchy = scope:centralized_clergy_region_founder.capital_county.duchy }
+								NOT = { duchy = scope:centralized_clergy_region_anchor_county.duchy }
 							}
 						}
 					}
 					scope:source_clerical_region = {
 						random_county_in_clerical_region = {
 							limit = {
-								NOT = { duchy = scope:centralized_clergy_region_founder.capital_county.duchy }
+								NOT = { duchy = scope:centralized_clergy_region_anchor_county.duchy }
 							}
 							save_scope_as = source_region_replacement_capital
 						}
@@ -56,7 +65,7 @@ centralized_clergy_create_own_region_effect = {
 				else = {
 					scope:source_clerical_region = {
 						random_county_in_clerical_region = {
-							limit = { this != scope:centralized_clergy_region_founder.capital_county }
+							limit = { this != scope:centralized_clergy_region_anchor_county }
 							save_scope_as = source_region_replacement_capital
 						}
 					}
@@ -64,15 +73,25 @@ centralized_clergy_create_own_region_effect = {
 				scope:source_clerical_region = {
 					set_capital_county = scope:source_region_replacement_capital
 				}
-				capital_province = { save_scope_as = region_capital }
+				scope:centralized_clergy_region_anchor_county = {
+					random_county_province = {
+						limit = { is_county_capital = yes }
+						save_scope_as = region_capital
+					}
+				}
+				set_realm_capital = scope:centralized_clergy_region_anchor_county
 				split_clerical_region = {
 					name = CLERICAL_REGION_PROVINCE_TITLE_NAME
 					save_scope_as = new_title
 				}
-				create_title_and_vassal_change = {
-					type = created
-					save_scope_as = change
-					add_claim_on_loss = no
+				set_realm_capital = scope:centralized_clergy_original_capital
+				if = {
+					limit = { exists = scope:new_title }
+					create_title_and_vassal_change = {
+						type = created
+						save_scope_as = change
+						add_claim_on_loss = no
+					}
 				}
 			}
 			else = {
@@ -87,31 +106,47 @@ centralized_clergy_create_own_region_effect = {
 			}
 		}
 		else = {
-			capital_province = { save_scope_as = region_capital }
+			scope:centralized_clergy_region_anchor_county = {
+				random_county_province = {
+					limit = { is_county_capital = yes }
+					save_scope_as = region_capital
+				}
+			}
+			set_realm_capital = scope:centralized_clergy_region_anchor_county
 			split_clerical_region = {
 				name = CLERICAL_REGION_PROVINCE_TITLE_NAME
 				save_scope_as = new_title
 			}
+			set_realm_capital = scope:centralized_clergy_original_capital
+			if = {
+				limit = { exists = scope:new_title }
+				create_title_and_vassal_change = {
+					type = created
+					save_scope_as = change
+					add_claim_on_loss = no
+				}
+			}
+		}
+	}
+	else = {
+		scope:centralized_clergy_region_anchor_county = {
+			random_county_province = {
+				limit = { is_county_capital = yes }
+				save_scope_as = region_capital
+				create_clerical_region = {
+					domicile_type = ecclesiastical_domicile
+					name = CLERICAL_REGION_PROVINCE_TITLE_NAME
+					save_scope_as = new_title
+				}
+			}
+		}
+		if = {
+			limit = { exists = scope:new_title }
 			create_title_and_vassal_change = {
 				type = created
 				save_scope_as = change
 				add_claim_on_loss = no
 			}
-		}
-	}
-	else = {
-		capital_province = {
-			save_scope_as = region_capital
-			create_clerical_region = {
-				domicile_type = ecclesiastical_domicile
-				name = CLERICAL_REGION_PROVINCE_TITLE_NAME
-				save_scope_as = new_title
-			}
-		}
-		create_title_and_vassal_change = {
-			type = created
-			save_scope_as = change
-			add_claim_on_loss = no
 		}
 	}
 	scope:new_title ?= {
@@ -131,161 +166,17 @@ centralized_clergy_create_own_region_effect = {
 	scope:new_title ?= {
 		save_scope_as = centralized_clergy_primary_region
 	}
-	capital_county.duchy = {
-		every_de_jure_county = {
-			limit = {
-				exists = holder
-				OR = {
-					holder = scope:centralized_clergy_region_founder
-					holder = {
-						any_liege_or_above = {
-							this = scope:centralized_clergy_region_founder
-						}
-					}
-				}
-				exists = clerical_region_title
-				NOT = {
-					clerical_region_title.holder.faith ?= scope:centralized_clergy_region_founder.faith
-				}
-			}
-			centralized_clergy_absorb_target_region_effect = yes
+	if = {
+		limit = { exists = scope:centralized_clergy_primary_region }
+		scope:centralized_clergy_primary_region = {
+			expand_clerical_region = scope:centralized_clergy_region_anchor_county.duchy
+			set_capital_county = scope:centralized_clergy_region_founder.capital_county
 		}
 	}
 	faith = {
 		change_fervor = {
 			value = notable_fervor_gain
 			desc = fervor_gain_clerical_title_created
-		}
-	}
-}
-
-centralized_clergy_absorb_target_region_effect = {
-	save_scope_as = centralized_clergy_target_county
-	clerical_region_title = {
-		save_scope_as = centralized_clergy_source_region
-	}
-	if = {
-		limit = {
-			scope:centralized_clergy_source_region = {
-				any_county_in_clerical_region = {
-					this != scope:centralized_clergy_target_county
-				}
-			}
-		}
-		if = {
-			limit = {
-				scope:centralized_clergy_source_region = {
-					title_preferred_capital_county = {
-						OR = {
-							holder = scope:centralized_clergy_region_founder
-							holder = {
-								any_liege_or_above = {
-									this = scope:centralized_clergy_region_founder
-								}
-							}
-						}
-					}
-				}
-			}
-			if = {
-				limit = {
-					scope:centralized_clergy_source_region = {
-						any_county_in_clerical_region = {
-							this != scope:centralized_clergy_target_county
-							NOT = {
-								OR = {
-									holder = scope:centralized_clergy_region_founder
-									holder = {
-										any_liege_or_above = {
-											this = scope:centralized_clergy_region_founder
-										}
-									}
-								}
-							}
-						}
-					}
-				}
-				scope:centralized_clergy_source_region = {
-					random_county_in_clerical_region = {
-						limit = {
-							this != scope:centralized_clergy_target_county
-							NOT = {
-								OR = {
-									holder = scope:centralized_clergy_region_founder
-									holder = {
-										any_liege_or_above = {
-											this = scope:centralized_clergy_region_founder
-										}
-									}
-								}
-							}
-						}
-						save_scope_as = centralized_clergy_replacement_capital
-					}
-				}
-			}
-			else = {
-				scope:centralized_clergy_source_region = {
-					random_county_in_clerical_region = {
-						limit = { this != scope:centralized_clergy_target_county }
-						save_scope_as = centralized_clergy_replacement_capital
-					}
-				}
-			}
-			scope:centralized_clergy_source_region = {
-				set_capital_county = scope:centralized_clergy_replacement_capital
-			}
-		}
-		scope:centralized_clergy_target_county.capital_province = {
-			save_scope_as = region_capital
-		}
-		scope:centralized_clergy_region_founder = {
-			split_clerical_region = {
-				name = CLERICAL_REGION_PROVINCE_TITLE_NAME
-				save_scope_as = new_title
-			}
-			create_title_and_vassal_change = {
-				type = created
-				save_scope_as = change
-				add_claim_on_loss = no
-			}
-		}
-	}
-	else = {
-		scope:centralized_clergy_source_region = {
-			save_scope_as = new_title
-		}
-		scope:centralized_clergy_region_founder = {
-			create_title_and_vassal_change = {
-				type = granted
-				save_scope_as = change
-				add_claim_on_loss = no
-			}
-		}
-	}
-	scope:new_title ?= {
-		set_coa = scope:centralized_clergy_region_founder.primary_title
-		set_color_from_title = scope:centralized_clergy_region_founder.primary_title
-		set_capital_county = scope:centralized_clergy_target_county
-		set_landless_title = yes
-		set_no_automatic_claims = yes
-		set_always_follows_primary_heir = yes
-		set_definitive_form = yes
-		change_title_holder = {
-			holder = scope:centralized_clergy_region_founder
-			change = scope:change
-		}
-		resolve_title_and_vassal_change = scope:change
-	}
-	if = {
-		limit = { exists = scope:centralized_clergy_primary_region }
-		scope:centralized_clergy_primary_region = {
-			grow_clerical_region_from = scope:new_title
-		}
-	}
-	else = {
-		scope:new_title = {
-			save_scope_as = centralized_clergy_primary_region
 		}
 	}
 }
